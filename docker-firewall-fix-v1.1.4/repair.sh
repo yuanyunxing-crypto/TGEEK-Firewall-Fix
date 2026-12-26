@@ -2,7 +2,7 @@
 set -eu
 umask 077
 
-VERSION=V1.1.3
+VERSION=V1.1.4
 BASE=/root/tgeek-docker-fw-v1.1.2
 BACKUP="$BASE/baseline"
 GUARD=/etc/nftables.d/91-tgeek-docker-guard.nft
@@ -50,8 +50,10 @@ check_base() {
     [ "$(id -u)" = 0 ] || fail "需要 root 权限"
 
     . /etc/openwrt_release
-    [ "$DISTRIB_RELEASE" = 25.12.6 ] ||
-        fail "仅支持 OpenWrt 25.12.6"
+    case "$DISTRIB_RELEASE" in
+        25.12.6|25.12.7) ;;
+        *) fail "仅支持 OpenWrt 25.12.6 或 25.12.7" ;;
+    esac
     [ "$DISTRIB_ARCH" = x86_64 ] ||
         fail "仅支持 x86_64"
 
@@ -460,7 +462,7 @@ EOF
     "$SERVICE" start
 
     sh "$SELF" verify
-    log "V1.1.3 防火墙规则已应用"
+    log "V1.1.4 防火墙规则已应用"
 }
 
 watch_cmd() {
